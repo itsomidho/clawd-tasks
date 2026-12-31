@@ -1,6 +1,6 @@
 import { expect, test } from 'claude-code/testing'
 
-import { EMPTY, created, current, fromTodos, labelOf, shownTasks, stepEnded, stepStarted, toMarkdown, todosFromPlan, updated } from './board'
+import { EMPTY, created, current, fromTodos, labelOf, linesOf, shownTasks, stepEnded, stepStarted, toMarkdown, todosFromPlan, updated } from './board'
 
 const ROOT = '/repo'
 const todos = (...status: ('pending' | 'in_progress' | 'completed')[]) =>
@@ -48,9 +48,15 @@ test('labels name the file, the command or the pattern', async () => {
   expect(labelOf('Grep', { pattern: 'TODO', path: '/repo' }, ROOT)).toBe('TODO')
 })
 
+test('a final newline ends a line without adding another one', async () => {
+  expect(linesOf('Write', { content: '' })).toEqual({ added: 0, removed: 0 })
+  expect(linesOf('Write', { content: '\n' })).toEqual({ added: 1, removed: 0 })
+  expect(linesOf('Edit', { old_string: 'a\r\nb\r\n', new_string: 'c\n\n' })).toEqual({ added: 2, removed: 2 })
+})
+
 test('the export lists tasks with their files', async () => {
   let board = fromTodos(EMPTY, todos('in_progress'), 0)
-  board = stepStarted(board, { id: 'w', tool: 'Write', label: 'x.md', startedAt: 0 }, { file_path: '/repo/x.md', content: 'a\nb' }, ROOT)
+  board = stepStarted(board, { id: 'w', tool: 'Write', label: 'x.md', startedAt: 0 }, { file_path: '/repo/x.md', content: 'a\nb\n' }, ROOT)
   const markdown = toMarkdown(board, 65_000)
   expect(markdown).toContain('## Plan · 0/3 done · 1m 05s')
   expect(markdown).toContain('- [~] **Read the auth flow** — 1m 05s, 1 file +2 −0')
