@@ -15,7 +15,11 @@ export const EMPTY: Board = { tasks: [], loose: 0 }
 
 type Args = Record<string, unknown>
 const str = (v: unknown) => (typeof v === 'string' ? v : '')
-const lineCount = (text: string) => (text === '' ? 0 : text.split('\n').length)
+function lineCount(text: string) {
+  if (text === '') return 0
+  const lines = text.split('\n').length
+  return text.endsWith('\n') ? lines - 1 : lines
+}
 
 export function cut(text: string, width: number) {
   const chars = [...text]
